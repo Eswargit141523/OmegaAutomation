@@ -68,7 +68,11 @@ public final class PageHealthChecker {
 
         String title = str(m.get("title"));
         Object ct = ((JavascriptExecutor) driver).executeScript("return document.contentType;");
-        if (url.toLowerCase().contains(".pdf") || String.valueOf(ct).toLowerCase().contains("pdf")) {
+        Object pdfEmbed = ((JavascriptExecutor) driver).executeScript(
+                "return !!document.querySelector('embed[type*=\"pdf\" i], embed[src*=\"pdf\" i], object[type*=\"pdf\" i]')"
+                        + " || (document.body && document.body.children.length === 1 && document.body.children[0].tagName === 'EMBED');");
+        if (url.toLowerCase().contains(".pdf") || String.valueOf(ct).toLowerCase().contains("pdf")
+                || Boolean.TRUE.equals(pdfEmbed)) {
             // browser PDF viewer: no HTML title / DOM to validate
         } else if (title.isBlank()) {
             r.defects.add("Empty <title>");
