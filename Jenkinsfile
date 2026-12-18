@@ -52,14 +52,21 @@ pipeline {
     post {
         always {
             junit allowEmptyResults: true, testResults: 'target/surefire-reports/TEST-*.xml'
-            publishHTML(target: [
-                    reportName: 'Omega Automation Report',
-                    reportDir: 'target/extent-report',
-                    reportFiles: 'OmegaAutomationReport.html',
-                    keepAll: true,
-                    alwaysLinkToLastBuild: true,
-                    allowMissing: true
-            ])
+            script {
+                // Needs the HTML Publisher plugin; if it is missing, carry on so the e-mail still goes out.
+                try {
+                    publishHTML(target: [
+                            reportName: 'Omega Automation Report',
+                            reportDir: 'target/extent-report',
+                            reportFiles: 'OmegaAutomationReport.html',
+                            keepAll: true,
+                            alwaysLinkToLastBuild: true,
+                            allowMissing: true
+                    ])
+                } catch (Throwable t) {
+                    echo "publishHTML skipped (install the HTML Publisher plugin): ${t.message}"
+                }
+            }
             archiveArtifacts artifacts: 'target/extent-report/*.html, target/defects.csv, target/testcase-report.*', allowEmptyArchive: true
 
             emailext(
